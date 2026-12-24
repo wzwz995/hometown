@@ -21,8 +21,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # Avoid android-actions/setup-android's deprecated "tools" package
-      # request. Install only the SDK packages required by compileSdk 35.
       - name: Install Android SDK packages
         shell: bash
         run: |
@@ -31,7 +29,18 @@ jobs:
             echo "sdkmanager was not found in the runner Android SDK."
             exit 1
           fi
+
+          # sdkmanager may finish successfully before `yes` does. Ignore only
+          # the resulting yes/SIGPIPE status, but preserve sdkmanager's status.
+          set +e
           yes | "$SDKMANAGER" --licenses
+          SDKMANAGER_STATUS=${PIPESTATUS[1]}
+          set -e
+          if [ "$SDKMANAGER_STATUS" -ne 0 ]; then
+            echo "sdkmanager --licenses failed with exit code $SDKMANAGER_STATUS"
+            exit "$SDKMANAGER_STATUS"
+          fi
+
           "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
