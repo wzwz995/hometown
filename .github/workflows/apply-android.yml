@@ -1,4 +1,3 @@
-
 name: Build Aobazaka APK
 
 on:
@@ -57,4 +56,3 @@ jobs:
           name: Aobazaka-APK
           path: aobazaka-android-full/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-```
